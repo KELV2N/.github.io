@@ -1,23 +1,4 @@
 {
- "chars": [
-  {
-   "id": "cmxu1qhm8y6cob",
-   "name": "abc",
-   "pron": "ㅌㅅㅌ",
-   "age": "11",
-   "gender": "M",
-   "height": "188",
-   "notes": "괴이",
-   "faction": "concord",
-   "dept": "작전수립부",
-   "rank": "베테랑",
-   "nation": "한국",
-   "home": "어딘가",
-   "desc": "ㄴㄴㄴ",
-   "secret": "ㄹㄹㄹ",
-   "img": "img/cmxu1pfnsoq1zu.png",
-   "banner": "img/cmxu1pk6tps0ug.png"
-  }
- ],
+ "chars": [],
  "rels": []
 }
