@@ -55,5 +55,18 @@
    "banner": ""
   }
  ],
- "rels": []
+ "rels": [
+  {
+   "id": "cmxwephkkcs1b7",
+   "from": "cmxwek2bzxtmw8",
+   "to": "cmxwemj36f2jec",
+   "label": "놀리기 좋다."
+  },
+  {
+   "id": "cmxwepppi91dcu",
+   "from": "cmxwek2bzxtmw8",
+   "to": "cmxweoa5ubejv6",
+   "label": "마음에 안 드는 애."
+  }
+ ]
 }
