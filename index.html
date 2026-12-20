@@ -167,6 +167,11 @@ details[open]>summary .pm{transform:rotate(45deg)}
 .lh h2{margin:0;font:700 clamp(18px,1vw + 14px,24px)/1.3 var(--tx);color:var(--hi)}
 .lh small{font:600 12px/1 var(--ui);letter-spacing:.16em;color:var(--fc)}
 .list{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.dg{display:flex;align-items:center;gap:10px;max-width:760px;margin:22px 0 10px;font-size:13px}
+.dg:first-of-type{margin-top:4px}
+.dg b{color:var(--hi);font-weight:700}
+.dg span{font:600 11px/1 var(--ui);color:var(--fc)}
+.dg::after{content:"";flex:1;height:1px;background:var(--ln)}
 .card{--sk:22px;position:relative;display:block;width:100%;height:clamp(70px,6vw + 40px,88px);background:var(--fc);clip-path:polygon(var(--sk) 0,100% 0,calc(100% - var(--sk)) 100%,0 100%);text-align:right;transition:transform .18s}
 .card:hover{transform:translateX(6px)}
 .card .in{position:absolute;inset:1px;clip-path:polygon(calc(var(--sk) - 1px) 0,100% 0,calc(100% - var(--sk) + 1px) 100%,0 100%);background:var(--pn);overflow:hidden}
@@ -217,7 +222,9 @@ details[open]>summary .pm{transform:rotate(45deg)}
 .nd.c .av{width:88px;height:88px;border-width:2px}
 .nd.c b{font-size:14px}
 button.nd:hover .av{transform:scale(1.08)}
-.rl{position:absolute;transform:translate(-50%,-50%);max-width:130px;padding:3px 7px;background:#07080a;border:1px solid var(--fc);font-size:11.5px;line-height:1.45;color:var(--hi);text-align:center;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+.rl.rn{min-width:20px;max-width:none;padding:1px 5px;font:600 11px/1.4 var(--ui)}
+.rnum{display:inline-block;min-width:20px;margin-right:8px;padding:0 5px;border:1px solid var(--ln2);font:600 11px/1.5 var(--ui);font-style:normal;text-align:center;color:var(--mu)}
+.rl{position:absolute;transform:translate(-50%,-50%);max-width:120px;z-index:1;padding:3px 7px;background:#07080a;border:1px solid var(--fc);font-size:11.5px;line-height:1.45;color:var(--hi);text-align:center;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
 .rlist{margin-top:16px;border-top:1px solid var(--ln)}
 .rlist>div{display:flex;flex-wrap:wrap;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px;word-break:keep-all}.rlist>div>span:last-child{color:var(--hi)}
 .rlist b{color:var(--fc)}
@@ -260,7 +267,10 @@ button.nd:hover .av{transform:scale(1.08)}
 .board.over{border-color:var(--pu);background:#110c1c}
 .b-c{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .b-c b{font:700 17px/1.3 var(--tx);color:var(--hi)}
-.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.rrow .chip{justify-self:start}
+.rin{grid-column:1/-1;display:block}
+.rin small{display:block;margin-bottom:4px;font-size:12px;color:var(--mu)}
 .rrow input{width:100%;min-height:40px;padding:6px 10px;background:#0a0b0e;border:1px solid var(--ln2);color:var(--hi);font:16px/1.4 var(--tx);border-radius:0}
 .rrow input:focus{outline:none;border-color:var(--pu)}
 .x{width:44px;height:40px;border:1px solid var(--ln2);color:var(--mu);font-size:18px}
@@ -588,10 +598,19 @@ function deco(f){return `<div class="deco" style="--fc:${fc(f)}">${ICON[f]}<smal
 function card(c){
  return `<button class="card" data-id="${esc(c.id)}" style="--fc:${fc(c.faction)}"><span class="in">${c.banner?`<img data-b src="${blob(c.banner)}" alt="">`:''}<span class="sh"></span><span class="ic">${ICON[c.faction]||''}</span><span class="ct"><b>${esc(c.name)}</b>${c.pron?`<em>${esc(c.pron)}</em>`:''}<span><i>${esc(c.rank)}</i><i>${esc(c.dept)}</i></span></span></span></button>`;
 }
+const DEPT={concord:['현장진압부','작전수립부','괴이관리부','의료정화부','사후처리부'],outcasts:['행동대','의료반','작전수립부'],limen:[]};
+const RANK={concord:['커맨더','디렉터','마셜','베테랑','오퍼러티브'],outcasts:['헤드','책임자'],limen:['교주','대주교','주교','이단심문관','신도']};
+const ord=(a,v)=>{const i=a.indexOf(String(v||'').trim());return i<0?99:i};
+function groups(f){
+ const cs=S.chars.filter(c=>c.faction===f).slice().sort((a,b)=>ord(RANK[f]||[],a.rank)-ord(RANK[f]||[],b.rank)||String(a.name).localeCompare(String(b.name),'ko'));
+ const m=new Map();
+ cs.forEach(c=>{const d=String(c.dept||'').trim();if(!m.has(d))m.set(d,[]);m.get(d).push(c)});
+ return [...m.entries()].sort((a,b)=>(a[0]?0:1)-(b[0]?0:1)||ord(DEPT[f]||[],a[0])-ord(DEPT[f]||[],b[0])||a[0].localeCompare(b[0],'ko'));
+}
 function list(f){
- const cs=S.chars.filter(c=>c.faction===f);
+ const cs=S.chars.filter(c=>c.faction===f),g=groups(f),hd=g.length>1||(g[0]&&g[0][0]);
  return `<div class="lh" style="--fc:${fc(f)}"><h2>${FAC[f].e}</h2><small>${cs.length} RECORDS</small></div>`+
-  (cs.length?`<div class="list">${cs.map(card).join('')}</div>`:`<div class="empty">아직 기록된 인물이 없습니다.${UNLOCK?'<br>기록 편집에서 인물을 추가하십시오.':''}</div>`);
+  (cs.length?g.map(([d,arr])=>(hd?`<div class="dg" style="--fc:${fc(f)}"><b>${esc(d||'부서 미기재')}</b><span>${arr.length}</span></div>`:'')+`<div class="list">${arr.map(card).join('')}</div>`).join(''):`<div class="empty">아직 기록된 인물이 없습니다.${UNLOCK?'<br>기록 편집에서 인물을 추가하십시오.':''}</div>`);
 }
 function wire(root,mode){
  root.querySelectorAll('img[data-b]').forEach(i=>i.addEventListener('error',()=>i.remove()));
@@ -630,10 +649,10 @@ function rRels(){
  if(!c){el.innerHTML=`<div class="cv">${rail(V.rfac)}<div>${list(V.rfac)}</div>${deco(V.rfac)}</div>`;wire(el,'rels');return}
  const out=S.rels.filter(r=>r.from===c.id&&byId(r.to)),inc=S.rels.filter(r=>r.to===c.id&&byId(r.from));
  const others=[...new Set([...out.map(r=>r.to),...inc.map(r=>r.from)])];
- const rows=[...out.map(r=>[c,byId(r.to),r.label]),...inc.map(r=>[byId(r.from),c,r.label])];
+ const rows=[];others.forEach(id=>{const o=out.find(r=>r.to===id),i=inc.find(r=>r.from===id),p=byId(id);if(o)rows.push([c,p,o.label]);if(i)rows.push([p,c,i.label])});
  el.innerHTML=`<div class="cv">${rail(c.faction)}<div style="--fc:${fc(c.faction)}"><button class="back" data-back>‹ 목록</button>
   <div class="map" id="map"><svg class="lines" id="lines"></svg></div>
-  ${rows.length?`<div class="rlist">${rows.map(([a,b,l])=>`<div><span><b style="color:${fc(a.faction)}">${esc(a.name)}</b> → ${esc(b.name)}</span><span>${esc(l)||'—'}</span></div>`).join('')}</div>`:`<div class="empty" style="margin-top:14px">이 인물에게 기록된 관계가 없습니다.</div>`}
+  ${rows.length?`<div class="rlist">${rows.map(([a,b,l],k)=>`<div><span><i class="rnum">${k+1}</i><b style="color:${fc(a.faction)}">${esc(a.name)}</b> → ${esc(b.name)}</span><span>${esc(l)||'—'}</span></div>`).join('')}</div>`:`<div class="empty" style="margin-top:14px">이 인물에게 기록된 관계가 없습니다.</div>`}
  </div>${deco(c.faction)}</div>`;
  wire(el,'rels');
  const map=$('#map');
@@ -642,10 +661,10 @@ function rRels(){
  const labs=[];
  others.forEach(id=>{
   const o=out.find(r=>r.to===id),i=inc.find(r=>r.from===id);
-  if(o)labs.push({id,dir:1,l:o.label,col:fc(c.faction)});
-  if(i)labs.push({id,dir:-1,l:i.label,col:fc(byId(id).faction)});
+  labs.push({id,dir:1,l:o?o.label:'',col:fc(c.faction),has:!!o});
+  labs.push({id,dir:-1,l:i?i.label:'',col:fc(byId(id).faction),has:!!i});
  });
- labs.forEach(L=>{if(L.l)map.insertAdjacentHTML('beforeend',`<div class="rl" data-l="${esc(L.id)}_${L.dir}" style="--fc:${L.col}">${esc(L.l)}</div>`)});
+ let num=0;labs.forEach(L=>{if(L.has){L.n=++num;map.insertAdjacentHTML('beforeend',`<div class="rl" data-l="${esc(L.id)}_${L.dir}" data-n="${L.n}" style="--fc:${L.col}">${esc(L.l)}</div>`)}});
  map.querySelectorAll('img[data-b]').forEach(i=>i.addEventListener('error',()=>i.remove()));
  map.querySelectorAll('button.nd').forEach(b=>b.addEventListener('click',()=>go({center:b.dataset.go})));
  const draw=()=>{
@@ -657,14 +676,15 @@ function rRels(){
   const cols=[...new Set(labs.map(l=>l.col))];
   let s=`<defs>${cols.map((col,k)=>`<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="${col}"/></marker>`).join('')}</defs>`;
   labs.forEach(L=>{
-   const [ox,oy]=pos[L.id];let [ax,ay]=L.dir>0?[cx,cy]:[ox,oy],[bx,by]=L.dir>0?[ox,oy]:[cx,cy];
-   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
-   const both=labs.filter(m=>m.id===L.id).length>1,off=both?7*L.dir:0,px=-uy*off,py=ux*off;
-   const sa=L.dir>0?54:40,sb=L.dir>0?40:54;
+   const [ox,oy]=pos[L.id];
+   const bdx=ox-cx,bdy=oy-cy,bl=Math.hypot(bdx,bdy)||1,bux=bdx/bl,buy=bdy/bl,nx=-buy,ny=bux;
+   const sd=L.dir,off=7*sd,px=nx*off,py=ny*off;
+   const [ax,ay]=sd>0?[cx,cy]:[ox,oy],[bx,by]=sd>0?[ox,oy]:[cx,cy];
+   const ux=sd*bux,uy=sd*buy,sa=sd>0?54:40,sb=sd>0?40:54;
    const x1=ax+ux*sa+px,y1=ay+uy*sa+py,x2=bx-ux*sb+px,y2=by-uy*sb+py;
-   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${L.col}" stroke-width="1.5" marker-end="url(#ah${cols.indexOf(L.col)})"/>`;
+   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${L.col}" stroke-width="1.5" ${L.has?'':'stroke-dasharray="3 4" opacity=".45"'} marker-end="url(#ah${cols.indexOf(L.col)})"/>`;
    const lb=map.querySelector(`[data-l="${L.id}_${L.dir}"]`);
-   if(lb){const t=.5;lb.style.left=(x1+(x2-x1)*t+px*2)+'px';lb.style.top=(y1+(y2-y1)*t+py*2)+'px'}
+   if(lb){const cp=W<440;lb.classList.toggle('rn',cp);lb.textContent=cp?lb.dataset.n:L.l;lb.hidden=!cp&&!L.l;const t=cp?.5:.36,w=lb.offsetWidth,h=lb.offsetHeight,push=Math.abs(nx)*h/2+Math.abs(ny)*w/2+10;lb.style.left=(x1+(x2-x1)*t+nx*sd*push)+'px';lb.style.top=(y1+(y2-y1)*t+ny*sd*push)+'px'}
   });
   $('#lines').innerHTML=s;
  };
@@ -762,22 +782,23 @@ function eRel(){
  if(c){
   const out=R.filter(r=>r.from===c.id&&byId(r.to)),inc=R.filter(r=>r.to===c.id&&byId(r.from));
   right=`<div class="board" id="board">
-   <div class="b-c" style="--fc:${fc(c.faction)}"><span class="chip" aria-pressed="true">${ICON[c.faction]}${esc(c.name)}</span><span class="mu" style="font-size:13px">이 인물에게서 나가는 관계</span></div>
-   ${out.map(r=>{const o=byId(r.to);return `<div class="rrow"><span class="chip" style="--fc:${fc(o.faction)}">${ICON[o.faction]}${esc(o.name)}</span><input data-rl="${esc(r.id)}" value="${esc(r.label)}" placeholder="한 줄 관계" aria-label="${esc(o.name)}와의 관계"><button class="x" data-rx="${esc(r.id)}" aria-label="관계 삭제">×</button></div>`}).join('')}
+   <div class="b-c" style="--fc:${fc(c.faction)}"><span class="chip" aria-pressed="true">${ICON[c.faction]}${esc(c.name)}</span><span class="mu" style="font-size:13px">서로를 향한 관계를 각각 적으십시오</span></div>
+   ${[...new Set([...out.map(r=>r.to),...inc.map(r=>r.from)])].map(id=>{const o=byId(id),fo=out.find(r=>r.to===id),fi=inc.find(r=>r.from===id);return `<div class="rrow"><span class="chip" style="--fc:${fc(o.faction)}">${ICON[o.faction]}${esc(o.name)}</span><button class="x" data-rx="${esc(id)}" aria-label="관계 삭제">×</button>
+    <label class="rin"><small>${esc(c.name)} → ${esc(o.name)}</small><input data-rp="${esc(id)}" data-d="o" value="${esc(fo?fo.label:'')}" placeholder="한 줄 관계"></label>
+    <label class="rin"><small>${esc(o.name)} → ${esc(c.name)}</small><input data-rp="${esc(id)}" data-d="i" value="${esc(fi?fi.label:'')}" placeholder="한 줄 관계"></label></div>`}).join('')}
    <div class="drop-h">아래 인물 칩을 여기로 끌어다 놓거나, 칩을 누르면 관계가 추가됩니다.</div>
-   ${inc.length?`<div class="inc"><div>이 인물을 향한 관계</div>${inc.map(r=>`<div>${esc(byId(r.from).name)} → ${esc(c.name)} · ${esc(r.label)||'—'}</div>`).join('')}</div>`:''}
   </div>
   <p class="note" style="margin-top:16px">인물 칩</p>${chipsBy(null,'data-drag',c.id)}`;
  }
  b.innerHTML=`<div class="ed"><div><p class="note">중심 인물</p>${chipsBy(V.ecenter,'data-cen')}</div><div>${right}
   <div class="acts"><button class="btn pri" id="r-save" ${DIRTY?'':'disabled'}>관계도 저장</button>${DIRTY?'<button class="btn" id="r-undo">변경 취소</button>':''}</div><div class="msg" id="r-msg">${DIRTY?'저장하지 않은 변경이 있습니다.':''}</div></div></div>`;
  b.querySelectorAll('[data-cen]').forEach(x=>x.addEventListener('click',()=>{V.ecenter=x.dataset.cen;keep();eRel()}));
- const add=id=>{if(!c||id===c.id)return;R.push({id:uid(),from:c.id,to:id,label:''});DIRTY=true;eRel();const ins=b.querySelectorAll('[data-rl]');ins.length&&ins[ins.length-1].focus()};
+ const add=id=>{if(!c||id===c.id)return;if(!R.some(r=>(r.from===c.id&&r.to===id)||(r.from===id&&r.to===c.id)))R.push({id:uid(),from:c.id,to:id,label:''});DIRTY=true;eRel();const ins=b.querySelector(`[data-rp="${id}"][data-d="o"]`);ins&&ins.focus()};
  b.querySelectorAll('[data-drag]').forEach(x=>{x.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',x.dataset.drag)});x.addEventListener('click',()=>add(x.dataset.drag))});
  const bd=$('#board');
  if(bd){bd.addEventListener('dragover',e=>{e.preventDefault();bd.classList.add('over')});bd.addEventListener('dragleave',()=>bd.classList.remove('over'));bd.addEventListener('drop',e=>{e.preventDefault();bd.classList.remove('over');add(e.dataTransfer.getData('text/plain'))})}
- b.querySelectorAll('[data-rl]').forEach(i=>i.addEventListener('input',()=>{const r=R.find(r=>r.id===i.dataset.rl);if(r){r.label=i.value;if(!DIRTY){DIRTY=true;$('#r-save').disabled=false;$('#r-msg').textContent='저장하지 않은 변경이 있습니다.'}}}));
- b.querySelectorAll('[data-rx]').forEach(x=>x.addEventListener('click',()=>{R=R.filter(r=>r.id!==x.dataset.rx);DIRTY=true;eRel()}));
+ b.querySelectorAll('[data-rp]').forEach(i=>i.addEventListener('input',()=>{const p=i.dataset.rp,[f,t]=i.dataset.d==='o'?[c.id,p]:[p,c.id];let r=R.find(r=>r.from===f&&r.to===t);if(!r){r={id:uid(),from:f,to:t,label:''};R.push(r)}r.label=i.value;if(!DIRTY){DIRTY=true;$('#r-save').disabled=false;$('#r-msg').textContent='저장하지 않은 변경이 있습니다.'}}));
+ b.querySelectorAll('[data-rx]').forEach(x=>x.addEventListener('click',()=>{const p=x.dataset.rx;R=R.filter(r=>!((r.from===c.id&&r.to===p)||(r.from===p&&r.to===c.id)));DIRTY=true;eRel()}));
  const sv=$('#r-save');sv&&sv.addEventListener('click',()=>{S.rels=R.filter(r=>byId(r.from)&&byId(r.to)).map(r=>({id:r.id,from:r.from,to:r.to,label:String(r.label||'').trim()}));save('#r-msg')});
  const ud=$('#r-undo');ud&&ud.addEventListener('click',()=>{R=null;DIRTY=false;eRel()});
 }
